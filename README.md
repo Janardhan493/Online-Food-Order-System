@@ -1,128 +1,138 @@
-# Online Food Order System
+# Student Course Registration API
 
-A RESTful backend application developed using **Java, Spring Boot, Spring Data JPA, and MySQL**. This application allows users to create, retrieve, update, and delete food orders through REST APIs.
+> **Repository name note:** This repository is currently named `Online-Food-Order-System`, but the source code implements a **Student Course Registration** REST API. It does not currently contain food-ordering functionality. Consider renaming the repository after reviewing this change.
 
-## Features
+A Spring Boot REST API for creating, viewing, updating, and deleting student course-registration records. Student records contain a name, course name, email address, and age.
 
-- Create new food orders
-- Retrieve all orders
-- Retrieve an order by ID
-- Update complete order details
-- Update specific order fields
-- Delete orders
-- Store order information in MySQL
-- REST API architecture
+## Features currently present
 
-## Technologies Used
+- Create a student record
+- List all student records
+- Retrieve a student by ID
+- Update a student record
+- Delete a student record
+- Persist student records with Spring Data JPA and MySQL
+- Separate controller, service, repository, and entity classes
+
+## Technology stack
 
 - Java 17
-- Spring Boot
-- Spring Web
-- Spring Data JPA
-- Hibernate
-- MySQL
+- Spring Boot 4.1.2
+- Spring Web MVC
+- Spring Data JPA / Hibernate
+- MySQL Connector/J
+- Jakarta Validation annotations on the entity
 - Maven
-- REST APIs
 
-## Project Structure
+## Project structure
 
 ```text
-src/main/java/com/jaan/food_order
-├── controller
-│   └── OrderController.java
-├── entity
-│   └── FoodOrder.java
-├── repository
-│   └── OrderRepository.java
-├── service
-│   └── OrderService.java
-└── OnlineFoodOrderSystemApplication.java
+src/main/java/com/jaan/student_course/
+├── StudentCourseRegistrationApplication.java
+├── controller/
+│   └── StudentController.java
+├── entity/
+│   └── Student.java
+├── repository/
+│   └── StudentRepository.java
+└── service/
+    └── StudentService.java
+
+src/main/resources/
+└── application.properties
 ```
 
-## Database Configuration
+## Prerequisites
 
-Create a MySQL database:
+- JDK 17 or later
+- MySQL Server
+- PowerShell or a terminal
+
+## Database setup
+
+Create the database:
 
 ```sql
-CREATE DATABASE food_order_db;
+CREATE DATABASE student_course_db;
 ```
 
-Configure `src/main/resources/application.properties`:
+The application reads its database connection settings from environment variables. In PowerShell, set them for the current terminal session:
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/food_order_db
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-
-server.port=8081
+```powershell
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "your_mysql_password"
 ```
 
-Replace `YOUR_MYSQL_PASSWORD` with your local MySQL password.
+The default JDBC URL is `jdbc:mysql://localhost:3306/student_course_db`. Override it if your MySQL host, port, or database differs:
 
-## How to Run
-
-1. Clone the repository.
-2. Configure MySQL.
-3. Update `application.properties`.
-4. Open the project in VS Code.
-5. Run:
-
-```bash
-mvn spring-boot:run
+```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/student_course_db"
 ```
 
-The application runs at:
+Do not commit real database passwords to Git.
+
+## Run locally
+
+From the repository root:
+
+```powershell
+.\mvnw.cmd clean compile
+.\mvnw.cmd spring-boot:run
+```
+
+The configured server port is **8082**. The API base URL is:
 
 ```text
-http://localhost:8081
+http://localhost:8082/api/students
 ```
 
-## REST API Endpoints
+## REST API
 
-Base URL: `/api/orders`
-
-| HTTP Method | Endpoint | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/orders` | Retrieve all orders |
-| GET | `/api/orders/{id}` | Retrieve order by ID |
-| POST | `/api/orders` | Create a new order |
-| PUT | `/api/orders/{id}` | Update complete order |
-| PATCH | `/api/orders/{id}` | Update selected fields |
-| DELETE | `/api/orders/{id}` | Delete an order |
+| GET | `/api/students` | List all students |
+| GET | `/api/students/{id}` | Get one student |
+| POST | `/api/students` | Create a student |
+| PUT | `/api/students/{id}` | Update a student |
+| DELETE | `/api/students/{id}` | Delete a student |
 
-## Sample Request
+### Example request
 
-### Create Order
-
-**POST** `/api/orders`
+Create a student with **POST** `/api/students`:
 
 ```json
 {
-  "customerName": "Janardhan",
-  "foodItem": "Chicken Biryani",
-  "quantity": 2,
-  "price": 250.00
+  "studentName": "Aarav Kumar",
+  "courseName": "Java Full Stack",
+  "email": "aarav@example.com",
+  "age": 22
 }
 ```
 
-## Testing
+## Architecture
 
-The REST APIs were tested using PowerShell `Invoke-RestMethod`.
+The request flow is:
 
-## Learning Outcomes
+```text
+HTTP request
+    ↓
+StudentController
+    ↓
+StudentService
+    ↓
+StudentRepository
+    ↓
+MySQL database
+```
 
-- Building REST APIs using Spring Boot
-- Implementing CRUD operations
-- Understanding Controller, Service, and Repository layers
-- Integrating MySQL with Spring Data JPA
-- Using HTTP methods such as GET, POST, PUT, PATCH, and DELETE
-- Testing REST endpoints
+## Current limitations and next improvements
+
+- Add request validation with `@Valid` in controller methods so the entity's validation annotations are enforced.
+- Replace generic runtime errors with structured exception handling and suitable HTTP status codes.
+- Add automated tests for CRUD operations and invalid input.
+- Add API documentation with OpenAPI / Swagger.
+- Add authentication and authorization if the API is exposed beyond local development.
 
 ## Author
 
-Janardhan
-
-Java Full Stack Developer
+Janardhan — [GitHub profile](https://github.com/Janardhan493)
